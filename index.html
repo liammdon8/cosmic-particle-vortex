@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#000000" />
+  <title>Cosmic Particle Vortex</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <!-- TailwindCSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://aistudiocdn.com/react@^19.2.1",
+      "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
+      "react/": "https://aistudiocdn.com/react@^19.2.1/",
+      "@mediapipe/tasks-vision": "https://aistudiocdn.com/@mediapipe/tasks-vision@^0.10.22-rc.20250304",
+      "lucide-react": "https://aistudiocdn.com/lucide-react@^0.556.0",
+      "three": "https://aistudiocdn.com/three@^0.182.0"
+    }
+  }
+  </script>
+
+  <!-- App bundle (local copy) -->
+  <script type="module" crossorigin src="./app.js"></script>
+
+  <style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: 'Inter', sans-serif;
+      overscroll-behavior: none;
+    }
+
+    h1, h2, h3, button { font-family: 'Orbitron', sans-serif; }
+    ::-webkit-scrollbar { width: 0; background: transparent; }
+    canvas { display: block; touch-action: none; }
+    #root { width: 100%; height: 100%; }
+
+    /* ════════════════════════════════════════════
+       MOBILE  ≤ 767px
+       Sidebar → 底部横向滚动栏
+    ════════════════════════════════════════════ */
+    @media (max-width: 767px) {
+
+      /* 整体容器全屏 */
+      #root > div {
+        width: 100% !important;
+        height: 100svh !important;
+      }
+
+      /* ── Sidebar 变为底部栏 ── */
+      /* 原始类: absolute top-0 left-0 h-full w-20 md:w-64 bg-black/60 ... flex flex-col p-4 */
+      #root > div > div.absolute.top-0.left-0.h-full {
+        /* 重置位置：贴底 */
+        top: auto !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        height: auto !important;
+        width: 100% !important;
+
+        /* 横向排列 */
+        flex-direction: row !important;
+        align-items: center !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+
+        /* 间距 */
+        padding: 6px 8px !important;
+        padding-bottom: calc(6px + env(safe-area-inset-bottom)) !important;
+        gap: 4px !important;
+
+        /* 边框改为顶部 */
+        border-right: none !important;
+        border-top: 1px solid rgba(255,255,255,0.12) !important;
+
+        z-index: 50 !important;
+      }
+      /* 隐藏滚动条 */
+      #root > div > div.absolute.top-0.left-0.h-full::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* ── 标题区域：隐藏 ── */
+      #root > div > div.absolute.top-0.left-0.h-full > div.mb-8 {
+        display: none !important;
+      }
+
+      /* ── 按钮容器：横向不换行 ── */
+      #root > div > div.absolute.top-0.left-0.h-full > div.flex-1 {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        overflow-x: visible !important;
+        align-items: center !important;
+        gap: 4px !important;
+        flex: 0 0 auto !important;
+        /* 去掉竖向 space-y */
+        margin: 0 !important;
+      }
+      #root > div > div.absolute.top-0.left-0.h-full > div.flex-1 > * {
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+      }
+
+      /* 隐藏 "Patterns" 标题 */
+      #root > div > div.absolute.top-0.left-0.h-full h3 {
+        display: none !important;
+      }
+
+      /* ── 各模式按钮：胶囊形 ── */
+      #root > div > div.absolute.top-0.left-0.h-full button {
+        flex-shrink: 0 !important;
+        width: auto !important;
+        min-width: 44px !important;
+        padding: 6px 10px !important;
+        border-radius: 20px !important;
+        gap: 5px !important;
+      }
+
+      /* 按钮文字在移动端显示（原本 hidden md:block） */
+      #root > div > div.absolute.top-0.left-0.h-full button span.hidden {
+        display: block !important;
+        font-size: 10px !important;
+        white-space: nowrap !important;
+      }
+
+      /* ── 颜色选择器区域 ── */
+      #root > div > div.absolute.top-0.left-0.h-full > div.mt-6 {
+        flex-shrink: 0 !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+        padding-left: 8px !important;
+        border-left: 1px solid rgba(255,255,255,0.1) !important;
+        display: flex !important;
+        align-items: center !important;
+      }
+      #root > div > div.absolute.top-0.left-0.h-full > div.mt-6 label {
+        display: none !important;
+      }
+
+      /* ── FAB 按钮组：移到底部栏上方 ── */
+      /* 原始类: absolute bottom-6 right-6 flex flex-col gap-4 z-10 */
+      #root > div > div.absolute.bottom-6.right-6 {
+        bottom: calc(60px + env(safe-area-inset-bottom)) !important;
+        right: 10px !important;
+        gap: 8px !important;
+      }
+
+      /* FAB 按钮尺寸缩小 */
+      #root > div > div.absolute.bottom-6.right-6 > button,
+      #root > div > div.absolute.bottom-6.right-6 > div > button {
+        width: 40px !important;
+        height: 40px !important;
+      }
+
+      /* ── 状态文字 ── */
+      /* 原始类: absolute bottom-6 left-6 text-[10px] ... */
+      #root > div > div.absolute.bottom-6.left-6 {
+        bottom: calc(65px + env(safe-area-inset-bottom)) !important;
+        left: 10px !important;
+        font-size: 8px !important;
+      }
+
+      /* ── 手势提示：顶部小字 ── */
+      /* 原始类: absolute top-4 right-4 max-w-xs ... hidden lg:block */
+      #root > div > div.absolute.top-4.right-4 {
+        display: block !important;
+        top: calc(6px + env(safe-area-inset-top)) !important;
+        right: 6px !important;
+        left: auto !important;
+        max-width: 160px !important;
+        font-size: 9px !important;
+      }
+      #root > div > div.absolute.top-4.right-4 h3 {
+        font-size: 9px !important;
+        margin-bottom: 2px !important;
+      }
+      #root > div > div.absolute.top-4.right-4 p {
+        font-size: 8px !important;
+      }
+
+      /* ── Canvas 全屏 ── */
+      canvas {
+        width: 100vw !important;
+        height: 100svh !important;
+      }
+    }
+
+    /* ════════════════════════════════════════════
+       TABLET  768px – 1023px
+       Sidebar 保持左侧，缩窄到图标模式
+    ════════════════════════════════════════════ */
+    @media (min-width: 768px) and (max-width: 1023px) {
+
+      /* 强制 w-20（80px）宽度，隐藏文字 */
+      #root > div > div.absolute.top-0.left-0.h-full {
+        width: 64px !important;
+      }
+
+      /* 隐藏标题和副标题 */
+      #root > div > div.absolute.top-0.left-0.h-full .mb-8 {
+        display: none !important;
+      }
+
+      /* 按钮文字保持隐藏 */
+      #root > div > div.absolute.top-0.left-0.h-full button span.hidden {
+        display: none !important;
+      }
+
+      /* 颜色 label 隐藏 */
+      #root > div > div.absolute.top-0.left-0.h-full label {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="./vision_wasm_internal.js" crossorigin="anonymous" defer></script>
+</body>
+</html>
